@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technovate | MAUT Career Guidance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Plus+Jakarta+Sans:wght@200;400;600;800&family=Space+Grotesk:wght@200;300;500;700;900&display=swap');
+
+        :root {
+            --bg-deep: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #0891b2;
+            --accent-secondary: #7c3aed;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(15, 23, 42, 0.08);
+            --ease-premium: cubic-bezier(0.25, 1, 0.5, 1);
+            --trans-speed: 0.7s;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(8, 145, 178, 0.05) 0%, transparent 50%);
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px), 
+                              linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .font-brand { font-family: 'Orbitron', sans-serif; letter-spacing: 0.2em; }
+        .font-heading { font-family: 'Space Grotesk', sans-serif; }
+        .font-display { font-family: 'Orbitron', sans-serif; }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- Brand Glow & Transmission Animation --- */
+        .brand-glow {
+            color: var(--text-primary);
+            text-shadow: 0 0 10px rgba(8, 145, 178, 0.2);
+        }
+
+        .logo-glow {
+            filter: drop-shadow(0 0 5px rgba(8, 145, 178, 0.3));
+        }
+
+        @keyframes brandFlash {
+            0% { filter: brightness(1) drop-shadow(0 0 2px var(--accent-primary)); transform: scale(1); }
+            30% { filter: brightness(1.2) drop-shadow(0 0 15px var(--accent-primary)); transform: scale(1.02); }
+            100% { filter: brightness(1) drop-shadow(0 0 4px var(--accent-primary)); transform: scale(1); }
+        }
+
+        .animate-transmission {
+            animation: brandFlash 0.6s var(--ease-premium);
+        }
+
+        /* --- Typewriter Animations --- */
+        @keyframes charLoopReveal {
+            0%, 100% { opacity: 0; transform: translateX(-20px); filter: blur(12px); }
+            10%, 80% { opacity: 1; transform: translateX(0); filter: blur(0); }
+            90% { opacity: 0; transform: translateX(15px); filter: blur(8px); }
+        }
+
+        @keyframes charStaticReveal {
+            0% { opacity: 0; transform: translateX(-15px); filter: blur(8px); }
+            100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+        }
+
+        .char-reveal span {
+            display: inline-block;
+            opacity: 0;
+            animation: charLoopReveal 6s var(--ease-premium) infinite;
+        }
+
+        .char-static span {
+            display: inline-block;
+            opacity: 0;
+            animation: charStaticReveal 0.4s var(--ease-premium) forwards;
+        }
+
+        .floating-headline { animation: subtleFloat 8s ease-in-out infinite; }
+        @keyframes subtleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* HUD Element Styles */
+        .hud-bracket {
+            position: absolute; width: 20px; height: 20px;
+            border: 1px solid var(--accent-primary); opacity: 0.4;
+        }
+        .bracket-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+        .bracket-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+        .bracket-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+        .bracket-br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+        .scan-line {
+            position: absolute; width: 100%; height: 150px; left: 0; pointer-events: none;
+            background: linear-gradient(to bottom, transparent, rgba(8, 145, 178, 0.03), transparent);
+            animation: scanMove 5s ease-in-out infinite;
+        }
+        @keyframes scanMove { 0% { top: -150px; } 100% { top: 100%; } }
+
+        /* Transition Engine */
+        .question-step {
+            transition: opacity var(--trans-speed) var(--ease-premium), transform var(--trans-speed) var(--ease-premium), filter var(--trans-speed) var(--ease-premium);
+            width: 100%; display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .step-enter-next { opacity: 0; transform: translateX(100px); filter: blur(20px); }
+        .step-enter-prev { opacity: 0; transform: translateX(-100px); filter: blur(20px); }
+        .step-exit-next { opacity: 0; transform: translateX(-100px); filter: blur(20px); position: absolute; pointer-events: none; }
+        .step-exit-prev { opacity: 0; transform: translateX(100px); filter: blur(20px); position: absolute; pointer-events: none; }
+        .step-active { opacity: 1; transform: translateX(0); filter: blur(0); }
+
+        /* Reactive Choice Cards */
+        .choice-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            transition: all 0.5s var(--ease-premium);
+            cursor: pointer;
+        }
+        
+        .is-transitioning .choice-card, .choice-card.selected, .choice-card.dimmed { pointer-events: none !important; }
+        
+        .choice-card.selected { background: rgba(8, 145, 178, 0.08); border-color: var(--accent-primary); box-shadow: 0 10px 40px rgba(8, 145, 178, 0.1); }
+        .choice-card.dimmed { opacity: 0.3; filter: grayscale(1) blur(1px); }
+
+        .choice-card:hover:not(.selected):not(.dimmed) {
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+        }
+        
+        .choice-card-affirmative:hover:not(.selected):not(.dimmed) {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 30px rgba(8, 145, 178, 0.15);
+        }
+        
+        .choice-card-negative:hover:not(.selected):not(.dimmed) {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.15);
+        }
+
+        .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(15, 23, 42, 0.1); transition: all 0.4s var(--ease-premium); }
+        .nav-dot.active { background: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary); transform: scale(1.8); }
+        .nav-dot.completed { background: var(--accent-secondary); }
+
+        #prev-btn {
+            margin-top: 56px; /* 1.5cm below header */
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s var(--ease-premium);
+            z-index: 50;
+            color: var(--text-secondary);
+        }
+        #prev-btn.visible { opacity: 0.7; pointer-events: auto; }
+        #prev-btn:hover { opacity: 1; color: var(--accent-primary); transform: translateX(-4px); }
+
+        .btn-premium { 
+            background: linear-gradient(135deg, #0891b2, #7c3aed); 
+            color: #ffffff;
+            transition: all 0.5s var(--ease-premium); 
+            position: relative; 
+            overflow: hidden; 
+        }
+        .btn-premium:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 20px 40px rgba(124, 58, 237, 0.2); }
+
+        .blob {
+            position: fixed; width: 600px; height: 600px; border-radius: 50%; filter: blur(120px); z-index: -2; opacity: 0.15; pointer-events: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="blob bg-cyan-200 top-[-100px] left-[-100px]"></div>
+    <div class="blob bg-purple-200 bottom-[-100px] right-[-100px]"></div>
+
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col min-h-screen">
+        <!-- Header Module -->
+        <header class="flex justify-between items-start mb-4 shrink-0">
+            <div id="brand-module" class="flex flex-col">
+                <div class="flex items-center gap-4 group cursor-pointer" onclick="location.reload()">
+                    <div class="w-12 h-12 glass rounded-xl flex items-center justify-center border-slate-200 group-hover:border-cyan-500 transition-all duration-500 logo-glow">
+                        <svg viewBox="0 0 100 100" class="w-8 h-8">
+                            <path d="M50 5 L90 27.5 L90 72.5 L50 95 L10 72.5 L10 27.5 Z" fill="none" stroke="currentColor" stroke-width="2" class="text-cyan-600/30" />
+                            <path d="M50 20 L75 35 L75 65 L50 80 L25 65 L25 35 Z" fill="none" stroke="currentColor" stroke-width="4" class="text-cyan-600/60" />
+                            <circle cx="50" cy="50" r="12" fill="currentColor" class="text-cyan-500" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black font-brand text-slate-900 uppercase brand-glow">TECHNOVATE</h1>
+                        <p class="text-[8px] tracking-[0.4em] text-slate-400 font-bold font-heading uppercase">SYSTEM CORE v4.0.2</p>
+                    </div>
+                </div>
+
+                <button id="prev-btn" onclick="prevStep()" class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.3em] font-heading">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                    Previous Vector
+                </button>
+            </div>
+
+            <div class="flex items-center gap-6 pt-2">
+                <div id="step-counter" class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.4em] opacity-0 transition-opacity duration-700 font-heading">Vector 01 / 13</div>
+                <div id="system-status-icon" class="flex items-center gap-3 glass px-4 py-2 rounded-full border-slate-200">
+                    <div class="relative w-6 h-6">
+                        <svg viewBox="0 0 24 24" class="absolute inset-0 w-full h-full text-slate-200 status-rotate">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1" fill="none" stroke-dasharray="4 4" />
+                        </svg>
+                        <div class="absolute inset-1.5 rounded-full bg-cyan-500 animate-pulse"></div>
+                    </div>
+                    <div class="hidden md:block">
+                        <p class="text-[8px] font-black text-cyan-600 tracking-widest uppercase font-heading">Logic HUD</p>
+                        <p class="text-[7px] text-slate-400 font-bold tracking-[0.2em] uppercase font-heading">Active</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-grow flex flex-col justify-center relative overflow-hidden">
+            <!-- Landing View -->
+            <main id="intro-screen" class="flex flex-col items-center text-center">
+                <div class="inline-block px-4 py-1 glass rounded-full text-[9px] font-black tracking-[0.4em] text-cyan-600 border-cyan-100 uppercase mb-10 font-heading">
+                    DECISION ENGINE ACTIVE
+                </div>
+                
+                <h2 class="text-7xl md:text-9xl leading-none tracking-tighter select-none floating-headline mb-14">
+                    <span id="headline-upper" class="char-reveal font-heading font-thin text-slate-800 uppercase">YOUR WAY TO</span> <br>
+                    <span class="font-display font-black italic text-transparent bg-clip-text bg-gradient-to-br from-slate-900 via-cyan-700 to-violet-800 tracking-tight uppercase">
+                        SUCCESS.
+                    </span>
+                </h2>
+
+                <p class="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed font-light italic font-heading mb-14">
+                    "Your destiny is defined by the choices you make today. Let logic illuminate your path to greatness."
+                </p>
+
+                <div class="relative group">
+                    <div class="absolute -top-4 -left-4 w-4 h-4 border-t-2 border-l-2 border-slate-200 rounded-tl-lg group-hover:border-cyan-500 transition-all duration-500"></div>
+                    <div class="absolute -bottom-4 -right-4 w-4 h-4 border-b-2 border-r-2 border-slate-200 rounded-br-lg group-hover:border-cyan-500 transition-all duration-500"></div>
+                    <button onclick="startAssessment()" class="btn-premium px-20 py-7 rounded-full text-[10px] font-black uppercase tracking-[0.5em] shadow-lg transition-all duration-500 hover:tracking-[0.6em] font-brand">
+                        Initialize Analysis
+                    </button>
+                </div>
+            </main>
+
+            <!-- Wizard View -->
+            <section id="wizard-screen" class="hidden w-full max-w-4xl mx-auto relative h-full">
+                <div id="questions-container" class="relative min-h-[550px] flex flex-col justify-center"></div>
+            </section>
+
+            <!-- Computation View -->
+            <section id="loading-screen" class="hidden flex flex-col items-center justify-center text-center">
+                <div class="w-20 h-20 relative mb-12">
+                    <div class="absolute inset-0 border-2 border-slate-200 rounded-full border-t-cyan-500 animate-spin"></div>
+                    <div class="absolute inset-4 border border-violet-200 rounded-full animate-ping"></div>
+                </div>
+                <p class="text-[10px] font-black tracking-[0.6em] text-cyan-600 uppercase mb-4 font-display">Processing Matrix</p>
+                <p class="text-sm italic text-slate-500 max-w-xs mx-auto leading-relaxed font-heading">"Success is a state of mind. ✨"</p>
+            </section>
+
+            <!-- Final Result View -->
+            <section id="results-screen" class="hidden space-y-12 pb-20">
+                <div class="text-center mb-12">
+                    <p class="text-violet-600 font-bold tracking-[0.5em] text-[10px] uppercase mb-4 font-heading">Synthesis Complete</p>
+                    <h2 class="text-5xl font-black font-display tracking-tight text-slate-900 uppercase italic">THEORETICAL OPTIMUM</h2>
+                </div>
+
+                <div class="glass rounded-[60px] p-1 bg-gradient-to-br from-cyan-100 via-violet-100 to-slate-50">
+                    <div class="bg-white/60 backdrop-blur-3xl rounded-[58px] p-12 md:p-20 flex flex-col items-center text-center">
+                        <h3 class="text-violet-500/70 font-light tracking-[0.5em] uppercase text-[7px] mb-6 font-brand">Maximum Utility Domain</h3>
+                        <h1 id="best-domain" class="text-6xl md:text-9xl font-black font-display mb-12 tracking-tighter italic uppercase text-slate-900">---</h1>
+                        
+                        <div class="flex gap-6 mb-16">
+                            <div class="px-10 py-5 glass rounded-3xl border-slate-200">
+                                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-2">Utility Coefficient</p>
+                                <p id="utility-chip" class="text-3xl font-bold text-slate-900 font-display">0.000</p>
+                            </div>
+                            <div class="px-10 py-5 glass rounded-3xl border-slate-200">
+                                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-2">Match Index</p>
+                                <p id="confidence-chip" class="text-3xl font-bold text-cyan-600 font-heading">0%</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+                            <div class="glass p-12 rounded-[40px] text-left border-slate-200 hover:border-cyan-500/30 transition-colors">
+                                <h4 class="text-[10px] font-bold text-cyan-600 uppercase tracking-[0.3em] mb-6 font-heading">Strategic Path</h4>
+                                <p class="text-sm font-light text-slate-600 leading-relaxed mb-10 font-heading">Your logical vectors demonstrate high alignment with this domain's requirements.</p>
+                                <a id="roadmap-btn" href="#" target="_blank" class="inline-flex items-center gap-3 text-cyan-600 font-bold text-[10px] tracking-widest hover:gap-5 transition-all uppercase font-display">
+                                    Access Repository
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </a>
+                            </div>
+                            <div class="glass p-12 rounded-[40px] text-left border-slate-200 hover:border-violet-500/30 transition-colors">
+                                <h4 class="text-[10px] font-bold text-violet-600 uppercase tracking-[0.3em] mb-6 font-heading">Growth Objectives</h4>
+                                <ul id="project-list" class="space-y-4 text-slate-500 font-heading"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-[40px] p-12 border-slate-200">
+                    <h4 class="text-2xl font-bold mb-12 font-display tracking-tight text-slate-900 uppercase text-center">Full Domain Synthesis</h4>
+                    <div id="chart-container" class="space-y-12"></div>
+                </div>
+                
+                <div class="text-center pt-8">
+                    <button onclick="location.reload()" class="text-[10px] font-bold tracking-[0.5em] text-slate-400 hover:text-slate-900 transition-colors uppercase font-display">
+                        Reset Analysis & Start Over
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <footer id="assessment-footer" class="hidden mt-12 pt-8 border-t border-slate-100 shrink-0">
+            <div class="flex justify-center items-center max-w-4xl mx-auto">
+                <div class="flex gap-3 px-6 py-3 glass rounded-full border-slate-100" id="dot-navigation"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const domains = ["AI/ML", "Data Analytics", "Web Development", "Mobile App Development", "UI/UX Design", "Cyber Security", "Cloud/DevOps", "Networking & System Admin", "IoT/Embedded Systems", "Blockchain", "AR/VR", "Robotics & Automation", "Big Data Engineering", "IT Project Management", "Business Analytics", "SEO/Marketing", "Product Management"];
+        const questionsData = ["Do you enjoy building logic and systems through coding/programming?", "Are you fascinated by working with complex numerical data and statistics?", "Do you prefer focusing on visual design, layout, and user interfaces (UI/UX)?", "Does the idea of securing computer networks or hacking defense interest you?", "Do you enjoy orchestrating cloud infrastructure or server-side Linux environments?", "Is your primary interest building high-performance mobile-first applications?", "Do you like experimenting with physical hardware, IoT, or robotics software?", "Are you interested in the advanced mechanics of AI and Machine Learning?", "Does exploring decentralized trust systems (Blockchain) appeal to you?", "Do you want to engineer immersive virtual or augmented reality environments?", "Are you capable of handling massive, distributed Big Data systems?", "Do you excel at team leadership, project management, or product strategy?", "Do you enjoy using data to solve business problems or optimize digital reach?"];
+        
+        const WEIGHT_MATRIX = {"AI/ML": [1.0, 0.5, 0.1, 0.1, 0.2, 0.1, 0.3, 1.0, 0.2, 0.2, 0.4, 0.1, 0.1], "Data Analytics": [0.4, 1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 0.1, 0.9], "Web Development": [1.0, 0.1, 1.0, 0.1, 0.3, 0.4, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "Mobile App Development": [1.0, 0.1, 0.3, 0.1, 0.1, 1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "UI/UX Design": [0.1, 0.1, 1.0, 0.1, 0.1, 0.3, 0.1, 0.1, 0.1, 0.5, 0.1, 0.2, 0.1], "Cyber Security": [0.4, 0.1, 0.1, 1.0, 0.3, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "Cloud/DevOps": [0.7, 0.1, 0.1, 0.3, 1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1], "Networking & System Admin": [0.3, 0.1, 0.1, 0.9, 0.9, 0.1, 0.3, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "IoT/Embedded Systems": [0.5, 0.1, 0.1, 0.2, 0.1, 0.1, 1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "Blockchain": [0.8, 0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.2, 1.0, 0.1, 0.1, 0.1, 0.1], "AR/VR": [0.6, 0.1, 0.8, 0.1, 0.1, 0.1, 0.1, 0.2, 0.1, 1.0, 0.1, 0.1, 0.1], "Robotics & Automation": [0.5, 0.1, 0.1, 0.1, 0.1, 0.1, 1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "Big Data Engineering": [0.5, 0.8, 0.1, 0.1, 0.4, 0.1, 0.1, 0.1, 0.1, 0.1, 1.0, 0.1, 0.1], "IT Project Management": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 1.0, 0.3], "Business Analytics": [0.1, 0.9, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.4, 1.0], "Digital Marketing & SEO": [0.1, 0.3, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, 1.0], "Product Management": [0.3, 0.3, 0.4, 0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.9, 1.0]};
+        const roadmapLinks = {"AI/ML": "https://roadmap.sh/ai-engineer", "Data Analytics": "https://roadmap.sh/data-analyst", "Web Development": "https://roadmap.sh/frontend", "Mobile App Development": "https://roadmap.sh/android", "UI/UX Design": "https://roadmap.sh/ux-design", "Cyber Security": "https://roadmap.sh/cyber-security", "Cloud/DevOps": "https://roadmap.sh/devops", "Networking & System Admin": "https://roadmap.sh/devops", "IoT/Embedded Systems": "https://roadmap.sh/devops", "Blockchain": "https://roadmap.sh/blockchain", "AR/VR": "https://roadmap.sh/game-developer", "Robotics & Automation": "https://roadmap.sh/devops", "Big Data Engineering": "https://roadmap.sh/data-engineer", "IT Project Management": "https://roadmap.sh/project-manager", "Business Analytics": "https://roadmap.sh/data-analyst", "Digital Marketing & SEO": "https://roadmap.sh/digital-marketing", "Product Management": "https://roadmap.sh/product-manager"};
+        
+        const projectsData = {
+            "AI/ML": ["Neural Network Architecture Design", "Real-time Sentiment Analysis API", "Computer Vision Object Detection", "Predictive Maintenance Algorithms", "Large Language Model Fine-tuning"],
+            "Data Analytics": ["Inventory Supply Chain Optimizer", "Customer Lifetime Value Dashboard", "Financial Risk Predictive Modeling", "Behavioral Segmentation Analysis", "Operational Efficiency Engine"],
+            "Web Development": ["E-Commerce Scalable Microservices", "Real-time Collaboration Workspace", "Headless CMS Architecture", "Advanced WebAssembly Integration", "Server-side Rendering Optimization"],
+            "Mobile App Development": ["Cross-platform Performance Suite", "Offline-first Data Synchronization", "Biometric Authentication Logic", "AR Interface Navigation Suite", "Low-latency Media Streaming"],
+            "UI/UX Design": ["Enterprise Design System Logic", "Accessibility Compliance Audit", "Interactive Motion Prototype", "User Journey Psychological Mapping", "Multi-surface Responsive Layouts"],
+            "Cyber Security": ["Zero-trust Architecture Design", "Automated Threat Hunting Script", "End-to-end Encryption Protocol", "Penetration Testing Framework", "Vulnerability Lifecycle Manager"],
+            "Cloud/DevOps": ["Infrastructure as Code (Terraform)", "Kubernetes Cluster Orchestration", "Serverless Deployment Pipeline", "Cloud Cost Optimization Engine", "Disaster Recovery Automation"],
+            "Networking & System Admin": ["Software-defined Network Config", "Automated Backup Recovery Suite", "Enterprise Firewall Orchestration", "Virtual LAN Security Hardening", "Hybrid Cloud Connectivity Mesh"],
+            "IoT/Embedded Systems": ["Low-power Mesh Network Protocol", "Real-time Telemetry Gateway", "Edge Computing Logic suite", "Secure OTA Firmware Deployment", "Smart City Sensor Management"],
+            "Blockchain": ["Smart Contract Lifecycle Audit", "Decentralized Finance (DeFi) App", "Private Ledger Privacy Protocol", "Cross-chain Bridge Logic", "Tokenomics Mathematical Model"],
+            "AR/VR": ["Immersive Spatial Audio Logic", "Haptic Feedback Integration Suite", "Real-time 3D Scene Rendering", "Gesture Control Mapping Engine", "Multi-user XR Synchronization"],
+            "Robotics & Automation": ["Autonomous Navigation Algorithm", "Swarm Coordination Logic", "Industrial PLC Logic", "Inverse Kinematics Processor", "Collaborative Robot Safety"],
+            "Big Data Engineering": ["Petabyte-scale Data Lake", "Distributed Stream Processing", "NoSQL Query Optimization Engine", "Data Governance Policy Layer", "High-concurrency ETL Pipeline"],
+            "IT Project Management": ["Agile Sprints Velocity Engine", "Strategic Risk Mitigation Map", "Resource Capacity Forecaster", "Cross-functional Team Roadmap", "ROI Attribution Framework"],
+            "Business Analytics": ["Market Opportunity Assessment", "Predictive Churn Logic Suite", "Pricing Elasticity Calculator", "Competitive Landscape Matrix", "Executive Decision Support Suite"],
+            "SEO/Marketing": ["Semantic Content Strategy Map", "Performance Attribution Suite", "Technical SEO Crawler Logic", "Conversion Rate Funnel Engine", "Multi-channel Campaign Automator"],
+            "Product Management": ["User Feedback Lifecycle Loop", "Product-Market Fit Scoring", "Feature Prioritization Matrix", "GTM Strategy Orchestration", "User Retention Analytics Suite"]
+        };
+        
+        const motivationalQuotes = ["Logic will get you from A to B. Imagination will take you everywhere. 🚀", "The only way to do great work is to love what you do. ✨", "Choose a job you love, and you will never have to work a day in your life. 💡", "Technological progress is like an axe in the hands of a pathological criminal. 🎯", "The advance of technology is based on making it fit in so that you don't even notice it. 🔥", "First, solve the problem. Then, write the code. ⚡", "It's not a bug – it's an undocumented feature. 🧩", "The function of good software is to make the complex appear to be simple. 💎", "Don't worry if it doesn't work right. If everything did, you'd be out of a job. 🛠️", "Code is like humor. When you have to explain it, it’s bad. 🌈", "The expert in anything was once a beginner. 🏆", "Opportunities don't happen, you create them. 🌟", "Innovation distinguishes between a leader and a follower. 🛰️", "Action is the foundational key to all success. 🔋", "The future depends on what you do today. 🏁"];
+
+        let currentStep = 0;
+        let responses = new Array(questionsData.length).fill(null);
+        let isTransitioning = false;
+
+        function triggerTransmissionEffect() {
+            const brand = document.getElementById('brand-module');
+            if (brand) {
+                brand.classList.remove('animate-transmission');
+                void brand.offsetWidth; 
+                brand.classList.add('animate-transmission');
+            }
+        }
+
+        function staggerText(id, isStatic = false, speed = 0.1) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const text = el.getAttribute('data-text') || el.textContent;
+            el.setAttribute('data-text', text);
+            el.textContent = '';
+            el.className = isStatic ? 'char-static' : 'char-reveal';
+            const isHeadline = id === 'headline-upper';
+            text.split('').forEach((char, i) => {
+                const span = document.createElement('span');
+                if (char === ' ') {
+                    span.innerHTML = '&nbsp;';
+                    if (isHeadline) span.style.padding = "0 0.3cm"; 
+                    else span.style.padding = "0 0.1em";
+                } else { span.innerHTML = char; }
+                span.style.animationDelay = `${i * speed}s`; 
+                el.appendChild(span);
+            });
+        }
+
+        window.onload = () => { staggerText('headline-upper', false, 0.1); };
+
+        function startAssessment() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            triggerTransmissionEffect();
+            const intro = document.getElementById('intro-screen');
+            const wizard = document.getElementById('wizard-screen');
+            const footer = document.getElementById('assessment-footer');
+            const stepCounter = document.getElementById('step-counter');
+            const prevBtn = document.getElementById('prev-btn');
+            intro.style.transition = "opacity 0.7s var(--ease-premium), transform 0.7s var(--ease-premium)";
+            intro.style.opacity = "0";
+            intro.style.transform = "translateY(-20px)";
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                wizard.classList.remove('hidden');
+                footer.classList.remove('hidden');
+                if (stepCounter) stepCounter.style.opacity = "1";
+                if (prevBtn) prevBtn.classList.add('visible');
+                initNavigation();
+                currentStep = 0;
+                renderStep(0, 'next');
+            }, 700);
+        }
+
+        function initNavigation() {
+            const nav = document.getElementById('dot-navigation');
+            if (!nav) return;
+            nav.innerHTML = '';
+            questionsData.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                dot.id = `nav-dot-${i}`;
+                nav.appendChild(dot);
+            });
+        }
+
+        function renderStep(idx, direction) {
+            triggerTransmissionEffect();
+            const container = document.getElementById('questions-container');
+            if (!container) return;
+            const oldStep = container.querySelector('.question-step');
+            if (oldStep) {
+                oldStep.classList.remove('step-active');
+                oldStep.classList.add(direction === 'next' ? 'step-exit-next' : 'step-exit-prev');
+                setTimeout(() => { if(oldStep.parentNode === container) oldStep.remove(); }, 700);
+            }
+            const quoteIndex = idx % motivationalQuotes.length;
+            const currentQuote = motivationalQuotes[quoteIndex];
+            const stepDiv = document.createElement('div');
+            stepDiv.className = `question-step ${direction === 'next' ? 'step-enter-next' : 'step-enter-prev'}`;
+            stepDiv.innerHTML = `
+                <div class="w-full text-center">
+                    <h3 class="text-3xl md:text-5xl font-bold font-heading leading-tight tracking-tight mb-8 text-slate-900 max-w-4xl mx-auto">${questionsData[idx]}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-10">
+                        <div onclick="handleChoice(${idx}, true, this)" class="choice-card choice-card-affirmative p-10 rounded-[32px] flex items-center justify-between group ${responses[idx] === true ? 'selected' : ''}">
+                            <div class="text-left">
+                                <p class="text-xl font-bold font-display mb-1 uppercase text-slate-900">Affirmative</p>
+                                <p class="text-[9px] text-cyan-600 uppercase tracking-widest font-black">Strong Correlation</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center group-hover:border-cyan-500 transition-all">
+                                <div class="w-4 h-4 rounded-full bg-cyan-500 scale-0 group-[.selected]:scale-100 transition-transform duration-500"></div>
+                            </div>
+                        </div>
+                        <div onclick="handleChoice(${idx}, false, this)" class="choice-card choice-card-negative p-10 rounded-[32px] flex items-center justify-between group ${responses[idx] === false ? 'selected' : ''}">
+                            <div class="text-left">
+                                <p class="text-xl font-bold font-display mb-1 uppercase text-slate-900">Negative</p>
+                                <p class="text-[9px] text-violet-500 uppercase tracking-widest font-black">Zero Correlation</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center group-hover:border-violet-500 transition-all">
+                                <div class="w-4 h-4 rounded-full bg-violet-500 scale-0 group-[.selected]:scale-100 transition-transform duration-500"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative max-w-xl mx-auto px-4">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-0.5 bg-cyan-500 rounded-full z-10 shadow-sm">
+                             <p class="text-[8px] text-white font-black tracking-[0.3em] uppercase font-display">Analysis Insight</p>
+                        </div>
+                        <div class="glass p-5 rounded-[20px] border-slate-100 pt-8">
+                            <div class="hud-bracket bracket-tl"></div><div class="hud-bracket bracket-tr"></div>
+                            <div class="hud-bracket bracket-bl"></div><div class="hud-bracket bracket-br"></div>
+                            <div class="scan-line"></div>
+                            <p id="insight-text-${idx}" class="text-xs md:text-sm italic text-slate-500 leading-relaxed font-medium font-heading relative z-10 font-brand">"${currentQuote}"</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(stepDiv);
+            requestAnimationFrame(() => { 
+                requestAnimationFrame(() => { 
+                    stepDiv.classList.remove('step-enter-next', 'step-enter-prev'); 
+                    stepDiv.classList.add('step-active');
+                    staggerText(`insight-text-${idx}`, true, 0.03);
+                    isTransitioning = false;
+                }); 
+            });
+            updateNavigationUI();
+        }
+
+        function handleChoice(idx, choice, el) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            const parent = el ? el.parentElement : null;
+            if (parent) {
+                const siblings = parent.querySelectorAll('.choice-card');
+                siblings.forEach(c => { if (c !== el) c.classList.add('dimmed'); else c.classList.add('selected'); });
+            }
+            responses[idx] = choice;
+            setTimeout(() => {
+                if(currentStep < questionsData.length - 1) { currentStep++; renderStep(currentStep, 'next'); } 
+                else { processFinal(); }
+            }, 500);
+        }
+
+        function prevStep() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            triggerTransmissionEffect();
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep(currentStep, 'prev');
+            } else {
+                const wizard = document.getElementById('wizard-screen');
+                const intro = document.getElementById('intro-screen');
+                const footer = document.getElementById('assessment-footer');
+                const stepCounter = document.getElementById('step-counter');
+                const prevBtn = document.getElementById('prev-btn');
+                const qContainer = document.getElementById('questions-container');
+                wizard.style.transition = "opacity 0.6s var(--ease-premium), transform 0.6s var(--ease-premium)";
+                wizard.style.opacity = "0";
+                wizard.style.transform = "translateX(100px)";
+                if (footer) footer.classList.add('hidden');
+                if (stepCounter) stepCounter.style.opacity = "0";
+                if (prevBtn) prevBtn.classList.remove('visible');
+                setTimeout(() => {
+                    wizard.classList.add('hidden');
+                    wizard.style.opacity = "";
+                    wizard.style.transform = "";
+                    if(qContainer) qContainer.innerHTML = '';
+                    intro.classList.remove('hidden');
+                    intro.style.opacity = "0";
+                    intro.style.transform = "translateY(-20px)";
+                    setTimeout(() => {
+                        intro.style.transition = "opacity 0.7s var(--ease-premium), transform 0.7s var(--ease-premium)";
+                        intro.style.opacity = "1";
+                        intro.style.transform = "translateY(0)";
+                        staggerText('headline-upper', false, 0.1);
+                        isTransitioning = false;
+                    }, 50);
+                }, 600);
+            }
+        }
+
+        function updateNavigationUI() {
+            const counterEl = document.getElementById('step-counter');
+            if (counterEl) counterEl.innerText = `Vector ${String(currentStep + 1).padStart(2, '0')} / ${questionsData.length}`;
+            const navDots = document.querySelectorAll('.nav-dot');
+            navDots.forEach((dot, i) => {
+                dot.className = 'nav-dot';
+                if (i === currentStep) dot.classList.add('active');
+                else if (responses[i] !== null) dot.classList.add('completed');
+            });
+        }
+
+        function processFinal() {
+            document.getElementById('wizard-screen').classList.add('hidden');
+            document.getElementById('assessment-footer').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            document.getElementById('prev-btn').classList.remove('visible');
+            setTimeout(calculateMAUT, 3500);
+        }
+
+        function animateNumber(id, endValue, duration, isFloat = true, isPercent = false) {
+            const element = document.getElementById(id);
+            if (!element) return;
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = progress * endValue;
+                if (isPercent) element.innerText = current.toFixed(1) + '%';
+                else element.innerText = isFloat ? current.toFixed(3) : (current.toFixed(1) + '%');
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function calculateMAUT() {
+            const finalScores = [];
+            Object.keys(WEIGHT_MATRIX).forEach(domain => {
+                let totalUtility = 0; let maxPossibleWeight = 0;
+                WEIGHT_MATRIX[domain].forEach((weight, qIdx) => {
+                    const userVal = responses[qIdx] === true ? 1.0 : 0.0;
+                    totalUtility += (weight * userVal); maxPossibleWeight += weight;
+                });
+                finalScores.push({ name: domain, utility: totalUtility / maxPossibleWeight });
+            });
+            showResults(finalScores.sort((a, b) => b.utility - a.utility).slice(0, 5));
+        }
+
+        function showResults(top) {
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const best = top[0];
+            const bestDomainEl = document.getElementById('best-domain');
+            if (bestDomainEl) bestDomainEl.innerText = best.name;
+            const roadmapBtn = document.getElementById('roadmap-btn');
+            if (roadmapBtn) roadmapBtn.href = roadmapLinks[best.name] || "#";
+            
+            animateNumber('utility-chip', best.utility, 2000, true);
+            animateNumber('confidence-chip', best.utility * 100, 2000, false, true);
+
+            const pList = document.getElementById('project-list');
+            if (pList) {
+                pList.innerHTML = '';
+                (projectsData[best.name] || ["Stage 1: Core Training", "Stage 2: Advanced Logic"]).forEach(p => {
+                    const li = document.createElement('li');
+                    li.className = "flex items-start gap-4 text-xs text-slate-500 font-light leading-relaxed group/li font-heading mb-2";
+                    li.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-500 mt-1.5 shrink-0 transition-all"></span>${p}`;
+                    pList.appendChild(li);
+                });
+            }
+            const chart = document.getElementById('chart-container');
+            if (chart) {
+                chart.innerHTML = '';
+                top.forEach((item, i) => {
+                    const row = document.createElement('div');
+                    const numId = `chart-num-${i}`;
+                    row.innerHTML = `
+                        <div class="flex justify-between items-end mb-4">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em] font-heading font-display">${item.name}</span>
+                            <span id="${numId}" class="text-sm font-heading font-bold text-slate-900 font-display">0.0%</span>
+                        </div>
+                        <div class="h-[2px] w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div class="chart-bar-fill h-full bg-gradient-to-r from-cyan-500 to-violet-600" style="width: 0%"></div>
+                        </div>
+                    `;
+                    chart.appendChild(row);
+                    setTimeout(() => {
+                        const fill = row.querySelector('.chart-bar-fill');
+                        if (fill) fill.style.width = `${item.utility * 100}%`;
+                        animateNumber(numId, item.utility * 100, 2000, false);
+                    }, 150 + (i * 100));
+                });
+            }
+        }
+    </script>
+</body>
+</html>
